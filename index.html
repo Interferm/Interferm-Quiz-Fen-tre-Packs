@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <link rel="affichage appli" href="affichage appli.json">
+  <link rel="icon" href="https://github.com/Interferm/Interferm-logo/blob/main/logo-interferm-corporate.png?raw=true" type="image/png">
+<meta name="theme-color" content="#3b82f6">
+  <meta charset="UTF-8">
+  <title>Quiz – Quel pack de fenêtres est fait pour vous ?</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {box-sizing:border-box;}
+    body {
+      margin:0;
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg,#dbeafe,#f0f9ff);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+      padding:20px;
+      color:#0f172a;
+    }
+    .quiz-container {
+      background:white;
+      border-radius:20px;
+      box-shadow:0 15px 40px rgba(0,0,0,0.15);
+      width:90%;
+      max-width:800px;
+      padding:30px;
+      overflow:hidden;
+    }
+    h1 {
+      text-align:center;
+      margin-bottom:10px;
+      color:#1d4ed8;
+    }
+    .progress {
+      height:12px;
+      background:#e5e7eb;
+      border-radius:999px;
+      overflow:hidden;
+      margin-bottom:20px;
+    }
+    .bar {
+      height:100%;
+      width:0%;
+      background: linear-gradient(90deg,#3b82f6,#60a5fa);
+      border-radius:999px;
+      transition:width 0.4s ease;
+    }
+    .question {font-size:1.2rem;margin-bottom:16px;font-weight:600;}
+    .answers label {
+      display:block;
+      margin:8px 0;
+      padding:14px 16px;
+      border-radius:14px;
+      background:white;
+      box-shadow:0 6px 15px rgba(0,0,0,0.05);
+      cursor:pointer;
+      transition: all 0.2s;
+      font-size:1rem;
+    }
+    .answers input[type="checkbox"] {margin-right:10px;}
+    .answers label:hover {background: linear-gradient(90deg,#3b82f6,#60a5fa); color:white;}
+    #nextBtn {
+      margin-top:10px;
+      padding:12px 20px;
+      border:none;
+      border-radius:12px;
+      background: linear-gradient(90deg,#3b82f6,#60a5fa);
+      color:white;
+      font-size:1rem;
+      cursor:pointer;
+      transition:all 0.2s;
+    }
+    #nextBtn:hover {transform:translateY(-2px);}
+    .result {display:none;text-align:left;margin-top:20px;}
+    .result h2 {color:#1d4ed8;}
+    .result p {margin-top:12px;line-height:1.5;}
+    .pack-name {font-weight:700;color:#3b82f6;}
+    @media(max-width:640px){
+      .quiz-container {padding:20px;}
+      .answers label {font-size:0.95rem;padding:12px;}
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <div style="text-align:center; margin-bottom:16px;">
+      <img src="https://github.com/Interferm/Interferm-logo/blob/main/logo-interferm-corporate.png?raw=true" alt="Logo Interferm" style="height:250px;">
+    </div>
+    <h1>🪟 Quel pack de fenêtres est fait pour vous ?</h1>
+    <p style="text-align:center; color:#2563eb; font-weight:600; margin-bottom:16px;">💡 Vous pouvez sélectionner <strong>plusieurs réponses</strong> par question !</p>
+    <div class="progress"><div class="bar" id="progressBar"></div></div>
+    <div id="quiz"></div>
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    const questions = [
+      { text:"1️⃣ Quand vous pensez à vos nouvelles fenêtres, vous cherchez avant tout…",
+        answers:[
+          {text:"🏡 Du confort et de la tranquillité", pack:"Sérénité"},
+          {text:"🔒 Une sécurité renforcée", pack:"Sécurité"},
+          {text:"🔇 Une meilleure isolation phonique", pack:"Phonique"},
+          {text:"🌱 Des économies d’énergie", pack:"Éco-Performance"},
+          {text:"✨ Un design élégant et moderne", pack:"Élégance"}
+        ]
+      },
+      { text:"2️⃣ Dans quel environnement se situe votre logement ?",
+        answers:[
+          {text:"🚦 En centre-ville, avec du bruit et du passage", pack:"Phonique"},
+          {text:"🌳 En campagne, exposé à la météo", pack:"Robustesse"},
+          {text:"🌊 En bord de mer, soumis à l’air salin", pack:"Éco-Performance"},
+          {text:"🏘️ En rez-de-chaussée ou zone sensible", pack:"Sécurité"},
+          {text:"🏡 En quartier résidentiel calme", pack:"Sérénité"}
+        ]
+      },
+      { text:"3️⃣ Quelle matière préférez-vous ?",
+        answers:[
+          {text:"♻️ Le PVC, performant, recyclable et éco-responsable", pack:"Éco-Performance"},
+          {text:"⚙️ L’aluminium, moderne et ultra-résistant", pack:"Robustesse"},
+          {text:"🪵 Le bois, chaleureux et authentique", pack:"Élégance"},
+          {text:"🔄 Le bois/alu, pour allier esthétique et durabilité", pack:"Sérénité"}
+        ]
+      },
+      { text:"4️⃣ Quel est votre niveau de bruit extérieur ?",
+        answers:[
+          {text:"🔕 Très calme", pack:"Sérénité"},
+          {text:"🔉 Moyennement bruyant (route secondaire, voisins)", pack:"Éco-Performance"},
+          {text:"🔊 Très bruyant (centre-ville, route principale)", pack:"Phonique"},
+          {text:"🔐 Vous vivez en rez-de-chaussée ou souhaitez plus de sécurité", pack:"Sécurité"}
+        ]
+      },
+      { text:"5️⃣ Quelle importance accordez-vous à l’esthétique ?",
+        answers:[
+          {text:"💄 Primordiale, je veux des fenêtres stylées", pack:"Élégance"},
+          {text:"⚖️ Moyenne, je privilégie le confort", pack:"Sérénité"},
+          {text:"🧱 Secondaire, je préfère la solidité", pack:"Robustesse"},
+          {text:"🌿 Importante si cela améliore l’efficacité énergétique", pack:"Éco-Performance"}
+        ]
+      },
+      { text:"6️⃣ Quelle est votre sensibilité écologique ?",
+        answers:[
+          {text:"🌿 Très forte, je veux des matériaux durables et recyclables (comme le PVC)", pack:"Éco-Performance"},
+          {text:"🌤️ Moyenne, je veux limiter ma consommation énergétique", pack:"Sérénité"},
+          {text:"🔋 Faible, je privilégie la robustesse et la durée", pack:"Robustesse"}
+        ]
+      },
+      { text:"7️⃣ À quelle fréquence souhaitez-vous entretenir vos fenêtres ?",
+        answers:[
+          {text:"🧼 Très peu, je veux du pratique", pack:"Sérénité"},
+          {text:"💪 Je préfère un matériau très durable même si un peu d’entretien est nécessaire", pack:"Robustesse"},
+          {text:"🔒 Je veux des dispositifs renforçant la sécurité", pack:"Sécurité"},
+          {text:"🌱 Je veux des matériaux performants pour limiter la consommation énergétique", pack:"Éco-Performance"},
+          {text:"✨ Je veux des fenêtres esthétiques et personnalisables", pack:"Élégance"}
+        ]
+      }
+    ];
+
+    const quizDiv = document.getElementById('quiz');
+    const progressBar = document.getElementById('progressBar');
+    const resultDiv = document.getElementById('result');
+    let current = 0;
+    let scores = {};
+
+    function showQuestion() {
+      const q = questions[current];
+      progressBar.style.width = ((current)/questions.length*100)+'%';
+      quizDiv.innerHTML = `<div class="question">${q.text}</div>
+        <div class="answers">
+          ${q.answers.map((a,i)=>`
+            <label><input type="checkbox" value="${a.pack}"> ${a.text}</label>
+          `).join('')}
+        </div>
+        <button id="nextBtn">Suivant</button>`;
+      document.getElementById('nextBtn').onclick = () => {
+        const checkedBoxes = document.querySelectorAll('.answers input[type="checkbox"]:checked');
+        checkedBoxes.forEach(box => {
+          const pack = box.value;
+          scores[pack] = (scores[pack] || 0) + 1;
+        });
+        if(checkedBoxes.length === 0) {
+          alert("Veuillez sélectionner au moins une réponse.");
+          return;
+        }
+        current++;
+        if(current < questions.length) showQuestion();
+        else showResult();
+      };
+    }
+
+    function showResult() {
+      progressBar.style.width = "100%";
+      quizDiv.style.display='none';
+      resultDiv.style.display='block';
+
+      const max = Math.max(...Object.values(scores));
+      const bestPacks = Object.keys(scores).filter(k=>scores[k]===max);
+
+      const baseText = {
+        "Sérénité": "Vous privilégiez le confort et la tranquillité au quotidien.",
+        "Robustesse": "Vous recherchez des fenêtres solides et durables, capables de résister aux intempéries.",
+        "Sécurité": "Votre priorité est la protection de votre logement et de vos proches.",
+        "Phonique": "Vous souhaitez profiter d’un intérieur calme malgré le bruit extérieur.",
+        "Éco-Performance": "Vous cherchez à réduire votre consommation d’énergie et à être éco-responsable.",
+        "Élégance": "Vous souhaitez que vos fenêtres apportent du style et du design à votre logement."
+      };
+
+      let title="";
+      if(bestPacks.length===1) title=`🎉 Bravo ! Le pack <span class="pack-name">${bestPacks[0]}</span> est fait pour vous !`;
+      else if(bestPacks.length===2) title=`🎉 Bravo ! Les packs <span class="pack-name">${bestPacks.join(" et ")}</span> sont faits pour vous !`;
+      else title=`🎉 Félicitations ! Les packs <span class="pack-name">${bestPacks.join(", ")}</span> sont faits pour vous !`;
+
+      let desc = bestPacks.map(p=>`🔹 <strong>${p}</strong> — ${baseText[p]}`).join("<br><br>");
+      resultDiv.innerHTML=`<h2>${title}</h2><p>${desc}</p>`;
+    }
+
+    showQuestion();
+  </script>
+</body>
+</html>
+
